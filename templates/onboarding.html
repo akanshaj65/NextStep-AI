@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding | NextStep AI</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+</head>
+
+<body>
+  <div class="container d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="onboard-card">
+
+      <!-- Brand header -->
+      <div class="onboard-brand">
+        <div class="onboard-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h2>Welcome to NextStep <span>AI</span></h2>
+        <p>Let's personalize your learning journey.</p>
+      </div>
+
+      <form action="/generate" method="post">
+
+        <div class="mb-3 text-start">
+          <label for="name" class="form-label">Full Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            class="form-control"
+            placeholder="Enter your full name"
+            required>
+        </div>
+
+        <div class="mb-3 text-start">
+          <label for="skills" class="form-label">Current Skills</label>
+          <input
+            type="text"
+            id="skills"
+            name="skills"
+            class="form-control"
+            placeholder="e.g. Python, HTML, JavaScript"
+            required>
+          <small class="form-hint">Separate multiple skills with commas</small>
+        </div>
+
+        <div class="mb-3 text-start">
+          <label for="role" class="form-label">Target Role</label>
+          <select id="role" name="role" class="form-select">
+            <option>Backend Developer</option>
+            <option>Frontend Developer</option>
+            <option>Full Stack Developer</option>
+            <option>AI Engineer</option>
+            <option>Data Analyst</option>
+            <option>Cloud Engineer</option>
+            <option>DevOps Engineer</option>
+          </select>
+        </div>
+
+        <div class="mb-4 text-start">
+          <label for="hours" class="form-label">Daily Study Hours</label>
+          <select id="hours" name="hours" class="form-select">
+            <option>1 Hour</option>
+            <option>2 Hours</option>
+            <option>3 Hours</option>
+            <option>4+ Hours</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn continue-btn">
+          Generate My Roadmap
+          <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+
+      </form>
+    </div>
+  </div>
+</body>
+
+</html>

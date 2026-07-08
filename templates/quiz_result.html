@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result | NextStep AI</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Poppins, sans-serif; }
+
+        body {
+            background: #071126;
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .page-wrap {
+            max-width: 780px;
+            margin: auto;
+        }
+
+        /* Back link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 28px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #3B82F6; }
+
+        /* Score card */
+        .score-card {
+            background: #111827;
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 22px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .score-card h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #AEB7C7;
+            margin-bottom: 12px;
+        }
+
+        .score-display {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .score-total {
+            font-size: 16px;
+            color: #94A3B8;
+            margin-bottom: 24px;
+        }
+
+        .progress {
+            background: #1E293B;
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar { border-radius: 20px; font-size: 0; }
+
+        .result-badge {
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .badge-excellent { background: rgba(22,163,74,.15); color: #4ade80; border: 1px solid rgba(22,163,74,.3); }
+        .badge-good      { background: rgba(217,119,6,.15);  color: #fbbf24; border: 1px solid rgba(217,119,6,.3); }
+        .badge-practice  { background: rgba(220,38,38,.15);  color: #f87171; border: 1px solid rgba(220,38,38,.3); }
+
+        /* Question cards */
+        .q-card {
+            background: #111827;
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .q-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #3B82F6;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .q-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        /* Option items */
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            background: #1E293B;
+            color: #D1D5DB;
+            border: 1px solid transparent;
+        }
+
+        .option-correct {
+            background: rgba(22,163,74,.12);
+            border-color: rgba(22,163,74,.35);
+            color: #4ade80;
+        }
+
+        .option-wrong {
+            background: rgba(220,38,38,.12);
+            border-color: rgba(220,38,38,.35);
+            color: #f87171;
+        }
+
+        .option-icon { font-size: 13px; flex-shrink: 0; }
+
+        /* Verdict banner */
+        .verdict {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-top: 14px;
+        }
+
+        .verdict-correct { background: rgba(22,163,74,.1); color: #4ade80; border: 1px solid rgba(22,163,74,.25); }
+        .verdict-wrong   { background: rgba(220,38,38,.1);  color: #f87171; border: 1px solid rgba(220,38,38,.25); }
+
+        .verdict strong { color: white; }
+
+        /* Explanation */
+        .explanation {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            background: rgba(59,130,246,.08);
+            border: 1px solid rgba(59,130,246,.2);
+            color: #93C5FD;
+            line-height: 1.6;
+        }
+
+        .explanation i { margin-top: 2px; flex-shrink: 0; }
+
+        /* Action buttons */
+        .action-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 36px;
+            padding-bottom: 20px;
+        }
+
+        .btn-app {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            border: none;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn-app:hover { transform: translateY(-2px); opacity: .9; color: white; }
+
+        .btn-primary-app {
+            background: linear-gradient(90deg, #2563EB, #4F46E5);
+            color: white;
+        }
+
+        .btn-outline-app {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,.15);
+            color: #D1D5DB;
+        }
+
+        .btn-outline-app:hover { border-color: #3B82F6; color: white; }
+    </style>
+</head>
+
+<body>
+<div class="page-wrap">
+
+    <a href="/dashboard" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Dashboard
+    </a>
+
+    <!-- Score Card -->
+    <div class="score-card">
+
+        <h2><i class="fa-solid fa-file-circle-question me-2"></i>Quiz Completed</h2>
+
+        {% set score_pct = ((score / total) * 100) | round | int if total > 0 else 0 %}
+
+        <div class="score-display">{{ score }}<span style="font-size:32px; color:#94A3B8;">/{{ total }}</span></div>
+        <p class="score-total">{{ score_pct }}% correct</p>
+
+        <div class="progress">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ score_pct }}%;"></div>
+        </div>
+
+        {% if score_pct >= 80 %}
+            <span class="result-badge badge-excellent"><i class="fa-solid fa-trophy me-2"></i>Excellent!</span>
+        {% elif score_pct >= 50 %}
+            <span class="result-badge badge-good"><i class="fa-solid fa-thumbs-up me-2"></i>Good Job</span>
+        {% else %}
+            <span class="result-badge badge-practice"><i class="fa-solid fa-book-open me-2"></i>Keep Practicing</span>
+        {% endif %}
+
+    </div>
+
+    <!-- Question Results -->
+    {% for r in results %}
+    <div class="q-card">
+
+        <div class="q-number">Question {{ loop.index }}</div>
+        <div class="q-text">{{ r.question }}</div>
+
+        {% for option in r.options %}
+            {% if option == r.correct %}
+                <div class="option-item option-correct">
+                    <i class="fa-solid fa-circle-check option-icon"></i>
+                    {{ option }}
+                </div>
+            {% elif option == r.selected and not r.is_correct %}
+                <div class="option-item option-wrong">
+                    <i class="fa-solid fa-circle-xmark option-icon"></i>
+                    {{ option }}
+                </div>
+            {% else %}
+                <div class="option-item">
+                    <i class="fa-regular fa-circle option-icon" style="color:#4B5563;"></i>
+                    {{ option }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Verdict -->
+        {% if r.is_correct %}
+            <div class="verdict verdict-correct">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Correct answer!</span>
+            </div>
+        {% else %}
+            <div class="verdict verdict-wrong">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <span>Wrong answer. Correct answer: <strong>{{ r.correct }}</strong></span>
+            </div>
+        {% endif %}
+
+        <!-- Explanation -->
+        {% if r.explanation %}
+        <div class="explanation">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>{{ r.explanation }}</span>
+        </div>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+        <a href="/generate-quiz" class="btn-app btn-primary-app">
+            <i class="fa-solid fa-rotate"></i>
+            Generate Another Quiz
+        </a>
+        <a href="/dashboard" class="btn-app btn-outline-app">
+            <i class="fa-solid fa-house"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+</body>
+</html>
