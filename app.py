@@ -110,7 +110,6 @@ def generate():
     if "user" not in session:
         return redirect("/login")
 
-    # Existing profile me new details update karo
     profile = session.get("profile", {})
 
     profile["name"] = request.form["name"]
@@ -123,6 +122,7 @@ def generate():
     try:
 
         response = generate_learning_plan(profile)
+        print("[DEBUG] Raw AI response:", response[:500])
 
         match = re.search(r"\{.*\}", response, re.DOTALL)
 
@@ -130,12 +130,10 @@ def generate():
 
             data = json.loads(match.group())
 
-            session["roadmap"] = data["roadmap"]
-            session["projects"] = data["projects"]
-            session["skill_gap"] = data["skill_gap"]
-            session["interview"] = data["interview_questions"]
-
-            # ---------------- MongoDB Save ----------------
+            session["roadmap"] = data.get("roadmap", [])
+            session["projects"] = data.get("projects", [])
+            session["skill_gap"] = data.get("skill_gap", [])
+            session["interview"] = data.get("interview_questions", [])
 
             email = session["profile"]["email"]
 
@@ -146,24 +144,39 @@ def generate():
                         "skills": profile["skills"],
                         "role": profile["role"],
                         "hours": profile["hours"],
-                        "roadmap": data["roadmap"],
-                        "projects": data["projects"],
-                        "skill_gap": data["skill_gap"],
-                        "interview": data["interview_questions"]
+                        "roadmap": session["roadmap"],
+                        "projects": session["projects"],
+                        "skill_gap": session["skill_gap"],
+                        "interview": session["interview"]
                     }
                 }
             )
 
+            print("[DEBUG] Roadmap saved. Weeks:", len(session["roadmap"]))
+
         else:
 
+            print("[ERROR] No JSON found in AI response. Full response:", response)
             session["roadmap"] = []
             session["projects"] = []
             session["skill_gap"] = []
             session["interview"] = []
 
-    except Exception as e:
+    except json.JSONDecodeError as e:
+        print("[ERROR] JSON parse failed:", e)
+        print("[ERROR] Raw response was:", response)
+        session["roadmap"] = []
+        session["projects"] = []
+        session["skill_gap"] = []
+        session["interview"] = []
 
-        print(e)
+    except Exception as e:
+        import traceback
+        print("[ERROR] generate() crashed:", traceback.format_exc())
+        session["roadmap"] = []
+        session["projects"] = []
+        session["skill_gap"] = []
+        session["interview"] = []
 
     return render_template("loading.html")
 @app.route("/dashboard")
@@ -231,24 +244,31 @@ def generate_quiz_route():
     try:
 
         response = generate_quiz(profile)
+        print("[DEBUG] Raw quiz response:", response[:500])
 
         match = re.search(r"\{.*\}", response, re.DOTALL)
 
         if match:
 
             data = json.loads(match.group())
-
-            session["quiz"] = data["quiz"]
-            users.update_one({"email": session["profile"]["email"]},{"$set": {"quiz": data["quiz"] } })
+            session["quiz"] = data.get("quiz", [])
+            print("[DEBUG] Quiz questions generated:", len(session["quiz"]))
+            users.update_one(
+                {"email": session["profile"]["email"]},
+                {"$set": {"quiz": session["quiz"]}}
+            )
 
         else:
-
+            print("[ERROR] No JSON in quiz response. Full response:", response)
             session["quiz"] = []
 
+    except json.JSONDecodeError as e:
+        print("[ERROR] Quiz JSON parse failed:", e)
+        session["quiz"] = []
+
     except Exception as e:
-
-        print(e)
-
+        import traceback
+        print("[ERROR] generate_quiz_route crashed:", traceback.format_exc())
         session["quiz"] = []
 
     return redirect("/dashboard")
@@ -308,4 +328,5 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    port = int(os.getenv("PORT", 8080))
+    app.run(host="0.0.0.0", port=port, debug=False)

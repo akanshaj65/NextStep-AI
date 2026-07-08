@@ -22,7 +22,7 @@ project_id = os.getenv("IBM_PROJECT_ID")
 # Model Parameters
 # -----------------------------
 params = {
-    GenParams.MAX_NEW_TOKENS: 900,
+    GenParams.MAX_NEW_TOKENS: 2048,
     GenParams.MIN_NEW_TOKENS: 200,
     GenParams.TEMPERATURE: 0.3,
     GenParams.TOP_P: 0.9
@@ -35,7 +35,7 @@ model = ModelInference(
     model_id="ibm/granite-4-h-small",
     params={
         "temperature": 0.3,
-        "max_tokens": 900
+        "max_tokens": 2048
     },
     credentials=credentials,
     project_id=project_id
